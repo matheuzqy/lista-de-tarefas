@@ -1,0 +1,124 @@
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      home: ToDoPage(),
+      debugShowCheckedModeBanner: false,
+    );
+  }
+}
+
+class Tarefa {
+  String titulo;
+  bool concluida;
+
+  Tarefa(this.titulo, {this.concluida = false});
+}
+
+class ToDoPage extends StatefulWidget {
+  _ToDoPageState createState() => _ToDoPageState();
+}
+
+class _ToDoPageState extends State<ToDoPage> {
+  List<Tarefa> tarefas = [];
+  TextEditingController controller = TextEditingController();
+
+  void adicionarTarefa() {
+    if (controller.text.trim().isEmpty) return;
+
+    setState(() {
+      tarefas.add(Tarefa(controller.text.trim()));
+      controller.clear();
+    });
+  }
+
+  void removerTarefa(int index) {
+    setState(() {
+      tarefas.removeAt(index);
+    });
+  }
+
+  void alternarTarefa(int index) {
+    setState(() {
+      tarefas[index].concluida = !tarefas[index].concluida;
+    });
+  }
+
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text("Lista de Tarefas"),
+        centerTitle: true,
+      ),
+      body: Column(
+        children: [
+          Padding(
+            padding: EdgeInsets.all(10),
+            child: Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: controller,
+                    decoration: InputDecoration(
+                      hintText: "Digite uma tarefa",
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                ),
+                SizedBox(width: 10),
+                ElevatedButton(
+                  onPressed: adicionarTarefa,
+                  child: Icon(Icons.add),
+                )
+              ],
+            ),
+          ),
+
+          Expanded(
+            child: tarefas.isEmpty
+                ? Center(
+                    child: Text(
+                      "Nenhuma tarefa ainda 😴",
+                      style: TextStyle(fontSize: 18),
+                    ),
+                  )
+                : ListView.builder(
+                    itemCount: tarefas.length,
+                    itemBuilder: (context, index) {
+                      final tarefa = tarefas[index];
+
+                      return Card(
+                        margin: EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 5),
+                        child: ListTile(
+                          leading: Checkbox(
+                            value: tarefa.concluida,
+                            onChanged: (_) => alternarTarefa(index),
+                          ),
+                          title: Text(
+                            tarefa.titulo,
+                            style: TextStyle(
+                              decoration: tarefa.concluida
+                                  ? TextDecoration.lineThrough
+                                  : null,
+                            ),
+                          ),
+                          trailing: IconButton(
+                            icon: Icon(Icons.delete, color: Colors.red),
+                            onPressed: () => removerTarefa(index),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+          )
+        ],
+      ),
+    );
+  }
+}
